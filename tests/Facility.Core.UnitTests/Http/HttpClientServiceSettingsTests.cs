@@ -24,6 +24,7 @@ internal sealed class HttpClientServiceSettingsTests
 			DisableChunkedTransfer = true,
 			Aspects = [],
 			Synchronous = true,
+			UsesCapturedContext = true,
 			SkipRequestValidation = true,
 			SkipResponseValidation = true,
 		};

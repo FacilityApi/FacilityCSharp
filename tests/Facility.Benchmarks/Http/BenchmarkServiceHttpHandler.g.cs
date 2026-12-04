@@ -41,7 +41,7 @@ namespace Facility.Benchmarks.Http
 		/// </summary>
 		public override async Task<HttpResponseMessage?> TryHandleHttpRequestAsync(HttpRequestMessage httpRequest, CancellationToken cancellationToken = default)
 		{
-			return await AdaptTask(TryHandleGetUsersAsync(httpRequest, cancellationToken)).ConfigureAwait(true);
+			return await AdaptTask(TryHandleGetUsersAsync(httpRequest, cancellationToken)).ConfigureAwait(false);
 		}
 
 		public Task<HttpResponseMessage?> TryHandleGetUsersAsync(HttpRequestMessage httpRequest, CancellationToken cancellationToken = default) =>

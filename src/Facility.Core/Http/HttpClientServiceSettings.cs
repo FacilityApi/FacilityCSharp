@@ -53,6 +53,12 @@ public sealed class HttpClientServiceSettings
 	public bool Synchronous { get; set; }
 
 	/// <summary>
+	/// True to capture the current synchronization context when awaiting (default false).
+	/// </summary>
+	/// <remarks>Set this to true if aspects depend on a single-threaded context, such as a UI thread.</remarks>
+	public bool UsesCapturedContext { get; set; }
+
+	/// <summary>
 	/// True to prevent the validation of request DTOs before sending.
 	/// </summary>
 	public bool SkipRequestValidation { get; set; }
@@ -76,6 +82,7 @@ public sealed class HttpClientServiceSettings
 		DisableChunkedTransfer = DisableChunkedTransfer,
 		Aspects = Aspects?.ToList(),
 		Synchronous = Synchronous,
+		UsesCapturedContext = UsesCapturedContext,
 		SkipRequestValidation = SkipRequestValidation,
 		SkipResponseValidation = SkipResponseValidation,
 	};

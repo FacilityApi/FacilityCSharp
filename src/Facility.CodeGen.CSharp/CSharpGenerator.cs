@@ -1255,7 +1255,7 @@ public sealed class CSharpGenerator : CodeGenerator
 							if (indent != null)
 								code.WriteLine(" ??");
 							var methodName = csharpInfo.GetMethodName(httpServiceMethod.ServiceMethod);
-							code.Write($"await AdaptTask(TryHandle{methodName}Async(httpRequest, cancellationToken)).ConfigureAwait(true)");
+							code.Write($"await AdaptTask(TryHandle{methodName}Async(httpRequest, cancellationToken)).ConfigureAwait(false)");
 							indent ??= code.Indent();
 						}
 						code.WriteLine(";");

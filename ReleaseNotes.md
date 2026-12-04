@@ -1,5 +1,11 @@
 # Release Notes
 
+## 2.40.0
+
+* Stop capturing the synchronization context when awaiting in `ServiceHttpHandler`, `HttpClientService`, and generated HTTP handlers.
+  * This is potentially breaking for hooks, aspects, or service methods that depend on a single-threaded context (e.g. `HttpContext.Current` in classic ASP.NET, or a UI thread).
+  * Set `UsesCapturedContext` to `true` in `ServiceHttpHandlerSettings` or `HttpClientServiceSettings` to restore the previous behavior.
+
 ## 2.39.1
 
 * Update dependencies.

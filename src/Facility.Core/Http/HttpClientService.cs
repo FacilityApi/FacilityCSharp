@@ -24,6 +24,7 @@ public abstract class HttpClientService
 		m_aspects = settings.Aspects;
 		m_enableRequestCompression = settings.CompressRequests ?? defaults.CompressRequests;
 		m_synchronous = settings.Synchronous;
+		m_usesCapturedContext = settings.UsesCapturedContext;
 		m_skipRequestValidation = settings.SkipRequestValidation;
 		m_skipResponseValidation = settings.SkipResponseValidation;
 		m_disableChunkedTransfer = settings.DisableChunkedTransfer;
@@ -390,20 +391,20 @@ public abstract class HttpClientService
 
 	protected async Task<HttpResponseMessage> SendRequestAsync(HttpRequestMessage httpRequest, ServiceDto requestDto, CancellationToken cancellationToken)
 	{
-		await AdaptTask(RequestReadyAsync(httpRequest, requestDto, cancellationToken)).ConfigureAwait(true);
+		await AdaptTask(RequestReadyAsync(httpRequest, requestDto, cancellationToken)).ConfigureAwait(m_usesCapturedContext);
 
 		if (m_aspects != null)
 		{
 			foreach (var aspect in m_aspects)
-				await AdaptTask(aspect.RequestReadyAsync(httpRequest, requestDto, cancellationToken)).ConfigureAwait(true);
+				await AdaptTask(aspect.RequestReadyAsync(httpRequest, requestDto, cancellationToken)).ConfigureAwait(m_usesCapturedContext);
 		}
 
-		var httpResponse = await AdaptTask(m_httpClient.SendAsync(httpRequest, HttpCompletionOption.ResponseHeadersRead, cancellationToken)).ConfigureAwait(true);
+		var httpResponse = await AdaptTask(m_httpClient.SendAsync(httpRequest, HttpCompletionOption.ResponseHeadersRead, cancellationToken)).ConfigureAwait(m_usesCapturedContext);
 
 		if (m_aspects != null)
 		{
 			foreach (var aspect in m_aspects)
-				await AdaptTask(aspect.ResponseReceivedAsync(httpResponse, requestDto, cancellationToken)).ConfigureAwait(true);
+				await AdaptTask(aspect.ResponseReceivedAsync(httpResponse, requestDto, cancellationToken)).ConfigureAwait(m_usesCapturedContext);
 		}
 
 		return httpResponse;
@@ -546,6 +547,7 @@ public abstract class HttpClientService
 	private readonly IReadOnlyList<HttpClientServiceAspect>? m_aspects;
 	private readonly bool m_enableRequestCompression;
 	private readonly bool m_synchronous;
+	private readonly bool m_usesCapturedContext;
 	private readonly bool m_skipRequestValidation;
 	private readonly bool m_skipResponseValidation;
 	private readonly bool m_disableChunkedTransfer;

@@ -26,6 +26,7 @@ public abstract partial class ServiceHttpHandler : DelegatingHandler
 
 		m_rootPath = (settings.RootPath ?? "").TrimEnd('/');
 		m_synchronous = settings.Synchronous;
+		m_usesCapturedContext = settings.UsesCapturedContext;
 		m_contentSerializer = settings.ContentSerializer ?? defaults.ContentSerializer ?? HttpContentSerializer.Legacy;
 		m_bytesSerializer = settings.BytesSerializer ?? BytesHttpContentSerializer.Instance;
 		m_textSerializer = settings.TextSerializer ?? TextHttpContentSerializer.Instance;
@@ -68,7 +69,7 @@ public abstract partial class ServiceHttpHandler : DelegatingHandler
 		var context = new ServiceHttpContext();
 		ServiceHttpContext.SetContext(httpRequest, context);
 
-		var aspectHttpResponse = await AdaptTask(RequestReceivedAsync(httpRequest, cancellationToken)).ConfigureAwait(true);
+		var aspectHttpResponse = await AdaptTask(RequestReceivedAsync(httpRequest, cancellationToken)).ConfigureAwait(m_usesCapturedContext);
 		if (aspectHttpResponse != null)
 			return (Context: context, Response: aspectHttpResponse);
 
@@ -80,7 +81,7 @@ public abstract partial class ServiceHttpHandler : DelegatingHandler
 			try
 			{
 				var serializer = GetHttpContentSerializer(mapping.RequestBodyType);
-				var requestResult = await AdaptTask(serializer.ReadHttpContentOrNullAsync(mapping.RequestBodyType, httpRequest.Content, cancellationToken)).ConfigureAwait(true);
+				var requestResult = await AdaptTask(serializer.ReadHttpContentOrNullAsync(mapping.RequestBodyType, httpRequest.Content, cancellationToken)).ConfigureAwait(m_usesCapturedContext);
 				if (requestResult.IsFailure)
 					error = requestResult.Error;
 				else
@@ -118,7 +119,7 @@ public abstract partial class ServiceHttpHandler : DelegatingHandler
 		{
 			context.Result = ServiceResult.Failure(error);
 			var httpResponse = await CreateHttpResponseForErrorAsync(error, httpRequest).ConfigureAwait(false);
-			await AdaptTask(ResponseReadyAsync(httpResponse, cancellationToken)).ConfigureAwait(true);
+			await AdaptTask(ResponseReadyAsync(httpResponse, cancellationToken)).ConfigureAwait(m_usesCapturedContext);
 			return (context, httpResponse);
 		}
 
@@ -135,7 +136,7 @@ public abstract partial class ServiceHttpHandler : DelegatingHandler
 		if (invokeMethodAsync == null)
 			throw new ArgumentNullException(nameof(invokeMethodAsync));
 
-		var (context, httpResponse) = await StartHandleServiceMethodAsync(mapping, httpRequest, cancellationToken).ConfigureAwait(true);
+		var (context, httpResponse) = await StartHandleServiceMethodAsync(mapping, httpRequest, cancellationToken).ConfigureAwait(m_usesCapturedContext);
 		if (context == null)
 			return null;
 		if (httpResponse != null)
@@ -144,7 +145,7 @@ public abstract partial class ServiceHttpHandler : DelegatingHandler
 		var request = (TRequest) context.Request!;
 		ServiceErrorDto? error = null;
 		TResponse? response = null;
-		var methodResult = await invokeMethodAsync(request, cancellationToken).ConfigureAwait(true);
+		var methodResult = await invokeMethodAsync(request, cancellationToken).ConfigureAwait(m_usesCapturedContext);
 		if (methodResult.IsFailure)
 		{
 			error = methodResult.Error;
@@ -200,7 +201,7 @@ public abstract partial class ServiceHttpHandler : DelegatingHandler
 			httpResponse = await CreateHttpResponseForErrorAsync(error, httpRequest).ConfigureAwait(false);
 		}
 
-		await AdaptTask(ResponseReadyAsync(httpResponse, cancellationToken)).ConfigureAwait(true);
+		await AdaptTask(ResponseReadyAsync(httpResponse, cancellationToken)).ConfigureAwait(m_usesCapturedContext);
 
 		return httpResponse;
 	}
@@ -244,14 +245,14 @@ public abstract partial class ServiceHttpHandler : DelegatingHandler
 		if (invokeEventAsync == null)
 			throw new ArgumentNullException(nameof(invokeEventAsync));
 
-		var (context, httpResponse) = await StartHandleServiceMethodAsync(mapping, httpRequest, cancellationToken).ConfigureAwait(true);
+		var (context, httpResponse) = await StartHandleServiceMethodAsync(mapping, httpRequest, cancellationToken).ConfigureAwait(m_usesCapturedContext);
 		if (context == null)
 			return null;
 		if (httpResponse != null)
 			return httpResponse;
 
 		var request = (TRequest) context.Request!;
-		var eventResult = await invokeEventAsync(request, cancellationToken).ConfigureAwait(true);
+		var eventResult = await invokeEventAsync(request, cancellationToken).ConfigureAwait(m_usesCapturedContext);
 		if (eventResult.IsFailure)
 		{
 			var error = eventResult.Error;
@@ -271,7 +272,7 @@ public abstract partial class ServiceHttpHandler : DelegatingHandler
 			};
 		}
 
-		await AdaptTask(ResponseReadyAsync(httpResponse, cancellationToken)).ConfigureAwait(true);
+		await AdaptTask(ResponseReadyAsync(httpResponse, cancellationToken)).ConfigureAwait(m_usesCapturedContext);
 
 		return httpResponse;
 	}
@@ -381,8 +382,8 @@ public abstract partial class ServiceHttpHandler : DelegatingHandler
 	/// </summary>
 	protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
 	{
-		return await TryHandleHttpRequestAsync(request, cancellationToken).ConfigureAwait(true) ??
-			await base.SendAsync(request, cancellationToken).ConfigureAwait(true);
+		return await TryHandleHttpRequestAsync(request, cancellationToken).ConfigureAwait(m_usesCapturedContext) ??
+			await base.SendAsync(request, cancellationToken).ConfigureAwait(m_usesCapturedContext);
 	}
 
 	/// <summary>
@@ -538,6 +539,7 @@ public abstract partial class ServiceHttpHandler : DelegatingHandler
 
 	private readonly string m_rootPath;
 	private readonly bool m_synchronous;
+	private readonly bool m_usesCapturedContext;
 	private readonly HttpContentSerializer m_contentSerializer;
 	private readonly HttpContentSerializer m_bytesSerializer;
 	private readonly HttpContentSerializer m_textSerializer;

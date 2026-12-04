@@ -16,6 +16,13 @@ public class ServiceHttpHandlerSettings
 	public bool Synchronous { get; set; }
 
 	/// <summary>
+	/// True to capture the current synchronization context when awaiting (default false).
+	/// </summary>
+	/// <remarks>Set this to true if hooks or service methods depend on a single-threaded context,
+	/// such as <c>HttpContext.Current</c> in classic ASP.NET.</remarks>
+	public bool UsesCapturedContext { get; set; }
+
+	/// <summary>
 	/// The content serializer used by requests and responses.
 	/// </summary>
 	public HttpContentSerializer? ContentSerializer { get; set; }
