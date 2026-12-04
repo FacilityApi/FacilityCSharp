@@ -1,5 +1,10 @@
 # Release Notes
 
+## 2.40.0
+
+* Stop capturing the synchronization context when awaiting in `HttpClientService`.
+  * This is potentially breaking for aspects that depend on a single-threaded context (e.g. a UI thread).
+
 ## 2.39.1
 
 * Update dependencies.
