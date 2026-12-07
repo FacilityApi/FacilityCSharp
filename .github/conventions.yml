@@ -3,10 +3,12 @@ conventions:
   - path: FacilityApi/Facility/conventions/facility-dotnet-package
     settings:
       nuget-rules:
-        - packages: [MessagePack]
+        - packages:
+            - MessagePack
+            - System.Diagnostics.DiagnosticSource
+            - System.Net.ServerSentEvents
+            - System.Text.Json
           version: update-minor
-        - packages: [System.Diagnostics.DiagnosticSource, System.Net.ServerSentEvents, System.Text.Json]
-          version: "[,11)"
 
 pull-request:
   reviewers: [ejball]
