@@ -5,6 +5,8 @@ conventions:
       nuget-rules:
         - packages: [MessagePack]
           version: update-minor
+        - packages: [System.Diagnostics.DiagnosticSource, System.Net.ServerSentEvents, System.Text.Json]
+          version: "[,11)"
 
 pull-request:
   reviewers: [ejball]
