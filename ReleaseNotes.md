@@ -1,5 +1,9 @@
 # Release Notes
 
+## 2.40.1
+
+* Update dependencies.
+
 ## 2.40.0
 
 * Stop capturing the synchronization context when awaiting in `HttpClientService`.
